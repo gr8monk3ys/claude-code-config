@@ -5,6 +5,13 @@ All notable changes to Lorenzo's Claude Code plugin will be documented in this f
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.4.0](https://github.com/gr8monk3ys/skills/compare/v4.3.0...v4.4.0) (2026-12-02)
+
+
+### Features
+
+* plan-first and prove-it skills, standards reminder at session start ([#65](https://github.com/gr8monk3ys/skills/issues/65)) ([55115d8](https://github.com/gr8monk3ys/skills/commit/55115d83fb0909e173255712285603510694e1db))
+
 ## [4.3.0](https://github.com/gr8monk3ys/skills/compare/v4.2.0...v4.3.0) (2026-11-28)
 
 
