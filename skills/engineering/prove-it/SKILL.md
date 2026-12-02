@@ -25,10 +25,12 @@ Run the real thing on real input:
 - **UI:** start the app, open the page and take a screenshot at desktop and phone width, then look at it:
 
   ```bash
-  npx -y playwright@1 install chromium
-  npx -y playwright@1 screenshot --viewport-size=1280,800 http://localhost:3000/path shot-desktop.png
-  npx -y playwright@1 screenshot --viewport-size=390,844 http://localhost:3000/path shot-phone.png
+  npx playwright install chromium   # the repo's own Playwright; npx -y playwright@1 if it has none
+  npx playwright screenshot --viewport-size=1280,800 http://localhost:3000/path shot-desktop.png
+  npx playwright screenshot --viewport-size=390,844 http://localhost:3000/path shot-phone.png
   ```
+
+  If the browser download is refused, the environment is missing its Playwright host: say so, and use the Chrome tools if you have them.
 
   A green test with a broken-looking page is not done.
 
