@@ -7,7 +7,7 @@ Project memory for Claude when working in this repository.
 A Claude Code plugin that scaffolds Next.js + React + Supabase code, distributed via npm (`@gr8monk3ys/claude-code-plugin`) and the Claude Code plugin marketplace. Designed to compose with the [superpowers](https://github.com/obra/superpowers) plugin — superpowers handles process, this plugin handles stack-specific scaffolding.
 
 <!-- AUTOGEN:counts -->
-**17 commands** · **6 agents** · **23 skills** · **15 hooks** · **2 monitors**
+**17 commands** · **6 agents** · **25 skills** · **16 hooks** · **2 monitors**
 <!-- /AUTOGEN:counts -->
 
 ## Commands
@@ -66,7 +66,9 @@ A Claude Code plugin that scaffolds Next.js + React + Supabase code, distributed
 | `lscat-style` | Make anything match lscaturchio.xyz — its field-notebook design system (warm paper, forest ink, Fraunces, mono wall labels) — on sites, docs, images, banners or app themes. |
 | `my-steps` | Split what is left into what you can do now and what only I can do — do your part, and give me exact numbered steps with links and full commands for mine. |
 | `pick-up` | Resume work from a paused or separate session — find it, check where it really stopped, and continue without re-asking what was already answered. |
+| `plan-first` | Write a one-page plan before any code for work bigger than a quick fix, get an independent read of it, then build from the plan in a fresh context. Use when starting a feature, refactor, migration or anything that touches more than a few files or will take more than an hour. |
 | `prototype` | Build a throwaway prototype to answer a design question. Use when the user wants to sanity-check whether a state model or logic feels right, or explore what a UI should look like. |
+| `prove-it` | Check your own work before calling it done — a failing test first, the repo's verify command green, and the change seen working in the real thing (a screenshot for any UI), fixing until it all passes, with the evidence in the PR. Use for every behaviour change, bug fix and UI change, and before saying "done". |
 | `research` | Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the repo. Use when the user wants a topic researched, docs or API facts gathered, or reading legwork delegated to a background agent. |
 | `resolving-merge-conflicts` | Use when you need to resolve an in-progress git merge/rebase conflict. |
 | `to-questionnaire` | Turn a decision you can't fully answer into a questionnaire for someone else to fill in. |

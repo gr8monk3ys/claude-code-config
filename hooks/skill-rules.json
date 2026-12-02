@@ -101,6 +101,22 @@
       "patterns": ["/codify\\b"],
       "directories": [],
       "intents": ["(don't|do not|never|stop).*(use|import|call)", "always (use|go through)", "(enforce|ban|forbid).*(pattern|import|rule)", "add.*lint rule", "make.*(impossible|fail the build)"]
+    },
+    {
+      "name": "plan-first",
+      "priority": 0,
+      "keywords": ["plan", "spec", "design doc", "refactor", "migration", "new feature"],
+      "patterns": ["docs/plans/"],
+      "directories": ["docs/plans"],
+      "intents": ["(build|add|implement).*(feature|system|integration)", "refactor.*", "migrate.*", "plan.*(change|feature)"]
+    },
+    {
+      "name": "prove-it",
+      "priority": 0,
+      "keywords": ["verify", "screenshot", "evidence", "does it work", "test it"],
+      "patterns": ["scripts/verify"],
+      "directories": [],
+      "intents": ["(is|are) (it|this) (done|working)", "(check|verify|prove).*(work|change|fix)", "(fix|change).*(bug|ui|page)"]
     }
   ]
 }
