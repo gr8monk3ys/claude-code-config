@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 /**
- * PreToolUse Hook: Block modifications to sensitive files
- * Prevents accidental edits to .env, secrets, credentials, and other sensitive files
+ * PreToolUse Hook: keep Claude out of secret files.
+ * Edit/Write: blocks every pattern in SENSITIVE_PATTERNS.
+ * Read: blocks only files that hold secret values (READ_PATTERNS), so source
+ * such as secrets.sh or credentials.ts stays readable.
+ * Examples and templates (.env.example, .env.template, .env.sample) are always allowed.
  *
  * Usage: Configure in hooks.json under PreToolUse
- * Matcher: "Write|Edit"
+ * Matcher: "Read|Write|Edit"
  *
  * Cross-platform Node.js implementation
  */
@@ -63,33 +66,43 @@ async function readStdin() {
   });
 }
 
-// Main execution
+// Files whose contents are secret values, blocked even for reading
+const READ_PATTERNS = [
+  /(^|\/)\.env(\.[^/]*)?$/i,
+  /\.(pem|key|p12|pfx)$/i,
+  /(^|\/)id_(rsa|ed25519|ecdsa)(\.pub)?$/i,
+  /\.aws\/credentials$/i,
+  /(^|\/)credentials\.json$/i,
+  /serviceAccount[^/]*\.json$/i,
+  /google-credentials\.json$/i,
+  /(^|\/)token\.json$/i,
+];
+
+// Committed stand-ins that hold no values
+const EXAMPLE = /\.(example|template|sample)$/i;
+
+function decide(toolName, filePath) {
+  if (!filePath || EXAMPLE.test(filePath)) return null;
+  const patterns = toolName === "Read" ? READ_PATTERNS : SENSITIVE_PATTERNS;
+  const hit = patterns.find((p) => p.test(filePath));
+  if (!hit) return null;
+  const verb = toolName === "Read" ? "Reading" : "Changing";
+  return {
+    hookSpecificOutput: {
+      hookEventName: "PreToolUse",
+      permissionDecision: "deny",
+      permissionDecisionReason: `${verb} '${filePath}' is blocked: it matches the sensitive file pattern ${hit} and may hold secrets. Ask the user for the value you need, or edit the matching .example file.`,
+    },
+  };
+}
+
 async function main() {
   const input = await readStdin();
-  const filePath = input.tool_input?.file_path || "";
-
-  if (!filePath) {
-    // No file path, allow the operation
-    process.exit(0);
-  }
-
-  // Check if file matches any sensitive pattern
-  for (const pattern of SENSITIVE_PATTERNS) {
-    if (pattern.test(filePath)) {
-      // Output JSON decision to deny
-      const response = {
-        hookSpecificOutput: {
-          permissionDecision: "deny",
-          permissionDecisionReason: `Blocked: '${filePath}' matches sensitive file pattern '${pattern}'. This file may contain secrets or credentials. Please modify it manually if needed.`,
-        },
-      };
-      console.log(JSON.stringify(response));
-      process.exit(2);
-    }
-  }
-
-  // Allow the operation
+  const out = decide(input.tool_name, input.tool_input?.file_path || "");
+  if (out) process.stdout.write(JSON.stringify(out));
   process.exit(0);
 }
 
-main();
+if (require.main === module) main();
+
+module.exports = { decide };
