@@ -5,8 +5,9 @@ const { spawnSync } = require("child_process");
 
 const HOOK = path.join(__dirname, "..", "hooks", "block-sensitive-files.js");
 const run = (tool_name, file_path) => {
+  const tool_input = tool_name === "Grep" ? { pattern: "KEY", path: file_path } : { file_path };
   const r = spawnSync("node", [HOOK], {
-    input: JSON.stringify({ tool_name, tool_input: { file_path } }),
+    input: JSON.stringify({ tool_name, tool_input }),
     encoding: "utf8",
   });
   assert.strictEqual(r.status, 0, r.stderr);
@@ -45,4 +46,38 @@ test("deny carries a reason and the event name", () => {
   const out = JSON.parse(r.stdout).hookSpecificOutput;
   assert.strictEqual(out.hookEventName, "PreToolUse");
   assert.match(out.permissionDecisionReason, /\.env/);
+});
+
+test("reading is blocked for the same secret files that editing is", () => {
+  const cases = [
+    "/r/prod.env",
+    "/r/config/staging.env",
+    "/home/u/.ssh/deploy_key",
+    "/home/u/.ssh/github",
+    "/r/client_secret.json",
+    "/r/client_secret_1234.apps.googleusercontent.com.json",
+  ];
+  for (const f of cases) {
+    assert.strictEqual(run("Read", f), "deny", `Read ${f}`);
+    assert.strictEqual(run("Edit", f), "deny", `Edit ${f}`);
+  }
+});
+
+test("public SSH files and lookalike source stay readable", () => {
+  const cases = [
+    "/home/u/.ssh/deploy_key.pub",
+    "/home/u/.ssh/known_hosts",
+    "/home/u/.ssh/config",
+    "/home/u/.ssh/authorized_keys",
+    "/r/src/env.ts",
+    "/r/src/environment.py",
+    "/r/prod.env.example",
+  ];
+  for (const f of cases) assert.strictEqual(run("Read", f), "allow", f);
+});
+
+test("a content grep of a secret file is blocked like a read", () => {
+  assert.strictEqual(run("Grep", "/r/.env"), "deny");
+  assert.strictEqual(run("Grep", "/r/prod.env"), "deny");
+  assert.strictEqual(run("Grep", "/r/src"), "allow");
 });
