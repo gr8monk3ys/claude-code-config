@@ -4,8 +4,9 @@ const path = require("path");
 const { spawnSync } = require("child_process");
 
 const HOOK = path.join(__dirname, "..", "hooks", "block-sensitive-files.js");
-const run = (tool_name, file_path) => {
-  const tool_input = tool_name === "Grep" ? { pattern: "KEY", path: file_path } : { file_path };
+const run = (tool_name, file_path, extra = {}) => {
+  const tool_input =
+    tool_name === "Grep" ? { pattern: "KEY", path: file_path, ...extra } : { file_path };
   const r = spawnSync("node", [HOOK], {
     input: JSON.stringify({ tool_name, tool_input }),
     encoding: "utf8",
@@ -80,4 +81,44 @@ test("a content grep of a secret file is blocked like a read", () => {
   assert.strictEqual(run("Grep", "/r/.env"), "deny");
   assert.strictEqual(run("Grep", "/r/prod.env"), "deny");
   assert.strictEqual(run("Grep", "/r/src"), "allow");
+});
+
+test("nested SSH keys and credential data files are blocked for reading", () => {
+  const cases = [
+    "/home/u/.ssh/old/id_work",
+    "/home/u/.ssh/sub/key",
+    "/r/app-firebase-adminsdk-x1.json",
+    "/r/config/secrets.json",
+    "/r/secrets.yaml",
+    "/r/config/credentials.yml",
+  ];
+  for (const f of cases) {
+    assert.strictEqual(run("Read", f), "deny", `Read ${f}`);
+    assert.strictEqual(run("Edit", f), "deny", `Edit ${f}`);
+  }
+});
+
+test("public keys and non-secret config stay readable", () => {
+  const cases = [
+    "/home/u/.ssh/id_rsa.pub",
+    "/home/u/.ssh/id_ed25519.pub",
+    "/home/u/.ssh/old/known_hosts",
+    "/r/firebase.json",
+    "/r/scripts/lib/secrets.sh",
+  ];
+  for (const f of cases) assert.strictEqual(run("Read", f), "allow", f);
+});
+
+test("a grep whose glob or path reaches secrets is blocked", () => {
+  assert.strictEqual(run("Grep", "/r", { glob: ".env" }), "deny");
+  assert.strictEqual(run("Grep", "/r", { glob: "*.pem" }), "deny");
+  assert.strictEqual(run("Grep", "/r", { glob: "**/.env*" }), "deny");
+  assert.strictEqual(run("Grep", "/r", { glob: "*.{ts,env}" }), "deny");
+  assert.strictEqual(run("Grep", "/home/u/.ssh"), "deny");
+  assert.strictEqual(run("Grep", "/home/u/.ssh/"), "deny");
+  assert.strictEqual(run("Grep", "/r", { glob: "secrets.*" }), "deny");
+  assert.strictEqual(run("Grep", "/r", { glob: "*.ts" }), "allow");
+  assert.strictEqual(run("Grep", "/r", { glob: "*.json" }), "allow");
+  assert.strictEqual(run("Grep", "/r", { glob: "*" }), "allow");
+  assert.strictEqual(run("Grep", "/r", { glob: "*.env.example" }), "allow");
 });
